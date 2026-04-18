@@ -1,0 +1,37 @@
+campus-placement-system/
+│
+├── app.py                    # Main Flask application
+├── config.py                # Configuration settings
+├── requirements.txt         # Python dependencies
+│
+├── static/
+│   ├── css/
+│   │   └── style.css       # Main stylesheet
+│   ├── js/
+│   │   ├── main.js         # Main JavaScript
+│   │   └── chatbot.js      # Chatbot functionality
+│   └── uploads/            # Resume uploads directory
+│
+├── templates/
+│   ├── index.html          # Landing page
+│   ├── register.html       # Dynamic registration form
+│   ├── login.html          # Login page
+│   ├── dashboard.html      # Role-based dashboard
+│   ├── student_profile.html
+│   ├── teacher_marks.html
+│   ├── hr_jobposting.html
+│   └── admin_panel.html
+│
+├── ml_model/
+│   ├── resume_analyzer.py  # AI/ML resume analysis
+│   ├── recommend.py        # Recommendation system
+│   └── trained_model.pkl   # Trained model
+│
+├── database/
+│   ├── init_db.py          # Database initialization
+│   └── queries.sql         # SQL queries
+│
+└── utils/
+    ├── email_service.py    # Email notifications
+    ├── excel_export.py     # Excel file generation
+    └── validators.py       # Input validation

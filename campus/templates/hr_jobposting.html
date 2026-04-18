@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Job - HR Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --secondary: #6c757d;
+            --success: #198754;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .job-header {
+            background: linear-gradient(135deg, var(--primary), #0a58ca);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        .job-container {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .form-step {
+            border-left: 4px solid var(--primary);
+            padding-left: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 10px 15px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), #0a58ca);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+            color: white;
+        }
+        
+        .skill-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 15px;
+            margin: 3px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .skill-tag:hover {
+            background: #bbdefb;
+        }
+        
+        .skill-tag.selected {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .requirement-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+        }
+        
+        .preview-card {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .preview-card:hover {
+            border-color: var(--primary);
+        }
+        
+        .eligibility-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e8f5e9;
+            color: #388e3c;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin: 2px;
+        }
+        
+        .company-logo-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 2px solid #dee2e6;
+            padding: 2px;
+        }
+        
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), #0a58ca);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .select2-container .select2-selection--multiple {
+            min-height: 38px;
+            border-radius: 6px;
+        }
+        
+        .select2-container .select2-selection--multiple .select2-selection__choice {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 2px 8px;
+        }
+        
+        .rich-text-editor {
+            min-height: 200px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            padding: 15px;
+        }
+        
+        .char-counter {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .progress-bar-custom {
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-custom .progress {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="job-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-briefcase"></i> Post New Job Opening</h1>
+                    <p class="mb-0">
+                        <i class="fas fa-building"></i> {{ company.name }} | 
+                        <i class="fas fa-user-tie"></i> {{ hr.name }}
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="/hr/dashboard" class="btn btn-light">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="progress-bar-custom">
+                    <div class="progress" id="formProgress" style="width: 0%"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small>Job Details</small>
+                    <small>Requirements</small>
+                    <small>Eligibility</small>
+                    <small>Preview</small>
+                    <small>Submit</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="job-container">
+            <form id="jobPostForm">
+                <!-- Step 1: Job Details -->
+                <div class="form-step" id="step1">
+                    <h4><span class="step-number">1</span> Job Details</h4>
+                    <p class="text-muted mb-4">Provide basic information about the job position</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Job Title *</label>
+                            <input type="text" class="form-control" id="jobTitle" 
+                                   placeholder="e.g., Software Engineer, Data Analyst" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Job Type *</label>
+                            <select class="form-select" id="jobType" required>
+                                <option value="">Select Job Type</option>
+                                <option value="Full Time">Full Time</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Part Time">Part Time</option>
+                                <option value="Contract">Contract</option>
+                                <option value="Remote">Remote</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Number of Openings *</label>
+                            <input type="number" class="form-control" id="openings" 
+                                   min="1" value="1" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Work Location *</label>
+                            <input type="text" class="form-control" id="location" 
+                                   placeholder="e.g., Bangalore, Remote" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Salary Package *</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="salaryPackage" 
+                                       placeholder="e.g., 6-8 LPA" required>
+                                <span class="input-group-text">LPA</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Application Deadline *</label>
+                            <input type="date" class="form-control" id="deadline" required>
+                            <small class="text-muted">Applications will close on this date</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Job Description *</label>
+                        <div class="rich-text-editor" id="jobDescription" 
+                             contenteditable="true" data-placeholder="Describe the job responsibilities, role, and expectations...">
+                        </div>
+                        <div class="char-counter">
+                            <span id="descCharCount">0</span>/2000 characters
+                        </div>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="button" class="btn btn-primary-custom" onclick="nextStep(2)">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Requirements -->
+                <div class="form-step" id="step2" style="display: none;">
+                    <h4><span class="step-number">2</span> Requirements & Skills</h4>
+                    <p class="text-muted mb-4">Specify required skills and qualifications</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Required Skills *</label>
+                            <select class="form-select select2-skills" id="requiredSkills" multiple required>
+                                <option value="Python">Python</option>
+                                <option value="Java">Java</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="React">React</option>
+                                <option value="Node.js">Node.js</option>
+                                <option value="SQL">SQL</option>
+                                <option value="MongoDB">MongoDB</option>
+                                <option value="AWS">AWS</option>
+                                <option value="Docker">Docker</option>
+                                <option value="Machine Learning">Machine Learning</option>
+                                <option value="Data Analysis">Data Analysis</option>
+                            </select>
+                            <small class="text-muted">Select from list or type to add custom skills</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Experience Required</label>
+                            <select class="form-select" id="experience">
+                                <option value="Fresher">Fresher (0-1 years)</option>
+                                <option value="1-2 years">1-2 years</option>
+                                <option value="2-4 years">2-4 years</option>
+                                <option value="4+ years">4+ years</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Technical Requirements</label>
+                        <div id="requirementsContainer">
+                            <div class="requirement-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <input type="text" class="form-control requirement-input" 
+                                           placeholder="Add a requirement (e.g., Knowledge of REST APIs)">
+                                    <button type="button" class="btn btn-sm btn-danger ms-2" onclick="removeRequirement(this)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addRequirement()">
+                            <i class="fas fa-plus"></i> Add Requirement
+                        </button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Preferred Skills (Optional)</label>
+                        <div class="skill-tags-container">
+                            {% for skill in ['Leadership', 'Communication', 'Teamwork', 'Problem Solving', 'Agile', 'Scrum'] %}
+                            <span class="skill-tag" onclick="toggleSkill(this)">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" id="preferredSkills">
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="prevStep(1)">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button type="button" class="btn btn-primary-custom" onclick="nextStep(3)">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Eligibility -->
+                <div class="form-step" id="step3" style="display: none;">
+                    <h4><span class="step-number">3</span> Eligibility Criteria</h4>
+                    <p class="text-muted mb-4">Define academic and department requirements</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Eligible Departments *</label>
+                            <select class="form-select select2-departments" id="eligibleDepartments" multiple required>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Civil">Civil</option>
+                                <option value="MBA">MBA</option>
+                                <option value="MCA">MCA</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Eligible Year *</label>
+                            <select class="form-select" id="eligibleYear" required>
+                                <option value="">Select Year</option>
+                                <option value="Final Year">Final Year Only</option>
+                                <option value="Pre-Final Year">Pre-Final Year Only</option>
+                                <option value="Both">Both Final & Pre-Final</option>
+                                <option value="All">All Years</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Minimum CGPA Required</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="minCGPA" 
+                                       min="0" max="10" step="0.1" placeholder="e.g., 6.5">
+                                <span class="input-group-text">/10</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Maximum Backlogs Allowed</label>
+                            <input type="number" class="form-control" id="maxBacklogs" 
+                                   min="0" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Additional Eligibility Criteria</label>
+                        <textarea class="form-control" id="additionalCriteria" rows="3" 
+                                  placeholder="Any other specific requirements..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Selection Process</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="aptitudeTest" checked>
+                            <label class="form-check-label">Aptitude Test</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="technicalRound" checked>
+                            <label class="form-check-label">Technical Interview</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hrRound" checked>
+                            <label class="form-check-label">HR Interview</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="groupDiscussion">
+                            <label class="form-check-label">Group Discussion</label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="prevStep(2)">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button type="button" class="btn btn-primary-custom" onclick="nextStep(4)">
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4: Preview -->
+                <div class="form-step" id="step4" style="display: none;">
+                    <h4><span class="step-number">4</span> Preview & Review</h4>
+                    <p class="text-muted mb-4">Review your job posting before submission</p>
+                    
+                    <div class="preview-card mb-4">
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <img src="{{ company.logo or 'https://via.placeholder.com/100' }}" 
+                                     alt="{{ company.name }}" class="company-logo-preview">
+                            </div>
+                            <div class="col-md-10">
+                                <h3 id="previewTitle">Job Title</h3>
+                                <div class="mb-2">
+                                    <span class="badge bg-primary me-2" id="previewType">Full Time</span>
+                                    <span class="badge bg-secondary me-2" id="previewLocation">Location</span>
+                                    <span class="badge bg-success" id="previewSalary">Salary</span>
+                                </div>
+                                <p class="text-muted mb-0">
+                                    <i class="fas fa-building"></i> {{ company.name }} | 
+                                    <i class="fas fa-users"></i> <span id="previewOpenings">1</span> Opening(s) | 
+                                    <i class="fas fa-calendar"></i> Apply by: <span id="previewDeadline">Date</span>
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h6>Requirements</h6>
+                                <ul id="previewRequirements">
+                                    <li>Loading...</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Eligibility</h6>
+                                <div id="previewEligibility">
+                                    <span class="eligibility-badge">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6>Job Description</h6>
+                            <div id="previewDescription" class="text-muted">
+                                Loading...
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <h6>Required Skills</h6>
+                            <div id="previewSkills">
+                                <span class="skill-tag">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="sendNotifications" checked>
+                        <label class="form-check-label">
+                            Send email notifications to eligible students and placement officers
+                        </label>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="button" class="btn btn-outline-secondary" onclick="prevStep(3)">
+                            <i class="fas fa-arrow-left"></i> Previous
+                        </button>
+                        <button type="button" class="btn btn-primary-custom" onclick="submitJobPosting()">
+                            <i class="fas fa-paper-plane"></i> Post Job
+                        </button>
+                    </div>
+                </div>
+            </form>
+            
+            <!-- Success Message -->
+            <div id="successMessage" style="display: none;">
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle fa-5x text-success"></i>
+                    </div>
+                    <h3 class="mb-3">Job Posted Successfully!</h3>
+                    <p class="text-muted mb-4">Your job opening has been posted and notifications have been sent.</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="/hr/dashboard" class="btn btn-primary-custom">
+                            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                        </a>
+                        <button class="btn btn-outline-primary" onclick="postAnotherJob()">
+                            <i class="fas fa-plus"></i> Post Another Job
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        let currentStep = 1;
+        let selectedSkills = [];
+        
+        $(document).ready(function() {
+            // Initialize Select2
+            $('.select2-skills').select2({
+                tags: true,
+                tokenSeparators: [',', ' '],
+                placeholder: "Select required skills",
+                allowClear: true
+            });
+            
+            $('.select2-departments').select2({
+                placeholder: "Select eligible departments",
+                allowClear: true
+            });
+            
+            // Set minimum deadline date (tomorrow)
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('deadline').min = tomorrow.toISOString().split('T')[0];
+            document.getElementById('deadline').value = tomorrow.toISOString().split('T')[0];
+            
+            // Character counter for job description
+            $('#jobDescription').on('input', function() {
+                const text = $(this).text();
+                $('#descCharCount').text(text.length);
+                if (text.length > 2000) {
+                    $(this).css('border-color', '#dc3545');
+                } else {
+                    $(this).css('border-color', '#ced4da');
+                }
+            });
+            
+            // Update progress bar
+            updateProgressBar();
+        });
+        
+        function nextStep(step) {
+            if (!validateStep(currentStep)) {
+                return;
+            }
+            
+            $(`#step${currentStep}`).hide();
+            $(`#step${step}`).show();
+            currentStep = step;
+            updateProgressBar();
+            
+            if (step === 4) {
+                updatePreview();
+            }
+        }
+        
+        function prevStep(step) {
+            $(`#step${currentStep}`).hide();
+            $(`#step${step}`).show();
+            currentStep = step;
+            updateProgressBar();
+        }
+        
+        function validateStep(step) {
+            switch(step) {
+                case 1:
+                    if (!$('#jobTitle').val()) {
+                        alert('Please enter job title');
+                        $('#jobTitle').focus();
+                        return false;
+                    }
+                    if (!$('#jobType').val()) {
+                        alert('Please select job type');
+                        $('#jobType').focus();
+                        return false;
+                    }
+                    if (!$('#location').val()) {
+                        alert('Please enter work location');
+                        $('#location').focus();
+                        return false;
+                    }
+                    if (!$('#salaryPackage').val()) {
+                        alert('Please enter salary package');
+                        $('#salaryPackage').focus();
+                        return false;
+                    }
+                    if (!$('#deadline').val()) {
+                        alert('Please select application deadline');
+                        $('#deadline').focus();
+                        return false;
+                    }
+                    if ($('#jobDescription').text().length < 50) {
+                        alert('Please provide a detailed job description (minimum 50 characters)');
+                        $('#jobDescription').focus();
+                        return false;
+                    }
+                    return true;
+                    
+                case 2:
+                    const skills = $('#requiredSkills').val();
+                    if (!skills || skills.length === 0) {
+                        alert('Please select at least one required skill');
+                        return false;
+                    }
+                    return true;
+                    
+                case 3:
+                    const departments = $('#eligibleDepartments').val();
+                    if (!departments || departments.length === 0) {
+                        alert('Please select at least one eligible department');
+                        return false;
+                    }
+                    if (!$('#eligibleYear').val()) {
+                        alert('Please select eligible year');
+                        return false;
+                    }
+                    return true;
+                    
+                default:
+                    return true;
+            }
+        }
+        
+        function updateProgressBar() {
+            const progress = ((currentStep - 1) / 3) * 100;
+            $('#formProgress').css('width', progress + '%');
+        }
+        
+        function addRequirement() {
+            const container = $('#requirementsContainer');
+            const newItem = `
+            <div class="requirement-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <input type="text" class="form-control requirement-input" 
+                           placeholder="Add a requirement">
+                    <button type="button" class="btn btn-sm btn-danger ms-2" onclick="removeRequirement(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>`;
+            container.append(newItem);
+        }
+        
+        function removeRequirement(button) {
+            $(button).closest('.requirement-item').remove();
+        }
+        
+        function toggleSkill(element) {
+            $(element).toggleClass('selected');
+            updateSelectedSkills();
+        }
+        
+        function updateSelectedSkills() {
+            selectedSkills = [];
+            $('.skill-tag.selected').each(function() {
+                selectedSkills.push($(this).text());
+            });
+            $('#preferredSkills').val(selectedSkills.join(','));
+        }
+        
+        function updatePreview() {
+            // Update job details
+            $('#previewTitle').text($('#jobTitle').val());
+            $('#previewType').text($('#jobType').val());
+            $('#previewLocation').text($('#location').val());
+            $('#previewSalary').text($('#salaryPackage').val() + ' LPA');
+            $('#previewOpenings').text($('#openings').val());
+            $('#previewDeadline').text($('#deadline').val());
+            
+            // Update requirements
+            const requirements = [];
+            $('.requirement-input').each(function() {
+                if ($(this).val()) {
+                    requirements.push($(this).val());
+                }
+            });
+            
+            let reqHtml = '';
+            requirements.forEach(req => {
+                reqHtml += `<li>${req}</li>`;
+            });
+            $('#previewRequirements').html(reqHtml || '<li>No specific requirements mentioned</li>');
+            
+            // Update eligibility
+            let eligHtml = '';
+            const departments = $('#eligibleDepartments').val();
+            if (departments && departments.length > 0) {
+                eligHtml += `<span class="eligibility-badge">${departments.join(', ')}</span>`;
+            }
+            
+            const year = $('#eligibleYear').val();
+            if (year) {
+                eligHtml += `<span class="eligibility-badge">${year} Students</span>`;
+            }
+            
+            const cgpa = $('#minCGPA').val();
+            if (cgpa) {
+                eligHtml += `<span class="eligibility-badge">Min CGPA: ${cgpa}</span>`;
+            }
+            
+            const backlogs = $('#maxBacklogs').val();
+            if (backlogs || backlogs === '0') {
+                eligHtml += `<span class="eligibility-badge">Max Backlogs: ${backlogs}</span>`;
+            }
+            
+            $('#previewEligibility').html(eligHtml || '<span class="text-muted">No specific eligibility criteria</span>');
+            
+            // Update job description
+            $('#previewDescription').text($('#jobDescription').text() || 'No description provided');
+            
+            // Update skills
+            const skills = $('#requiredSkills').val();
+            let skillsHtml = '';
+            if (skills && skills.length > 0) {
+                skills.forEach(skill => {
+                    skillsHtml += `<span class="skill-tag">${skill}</span>`;
+                });
+            }
+            $('#previewSkills').html(skillsHtml || '<span class="text-muted">No skills specified</span>');
+        }
+        
+        function submitJobPosting() {
+            if (!validateStep(4)) {
+                return;
+            }
+            
+            // Collect all form data
+            const formData = {
+                title: $('#jobTitle').val(),
+                job_type: $('#jobType').val(),
+                openings: $('#openings').val(),
+                location: $('#location').val(),
+                salary_package: $('#salaryPackage').val(),
+                deadline: $('#deadline').val(),
+                description: $('#jobDescription').text(),
+                
+                required_skills: $('#requiredSkills').val().join(','),
+                experience: $('#experience').val(),
+                
+                requirements: [],
+                preferred_skills: selectedSkills.join(','),
+                
+                eligible_departments: $('#eligibleDepartments').val().join(','),
+                eligible_year: $('#eligibleYear').val(),
+                min_cgpa: $('#minCGPA').val(),
+                max_backlogs: $('#maxBacklogs').val(),
+                additional_criteria: $('#additionalCriteria').val(),
+                
+                selection_process: {
+                    aptitude_test: $('#aptitudeTest').is(':checked'),
+                    technical_round: $('#technicalRound').is(':checked'),
+                    hr_round: $('#hrRound').is(':checked'),
+                    group_discussion: $('#groupDiscussion').is(':checked')
+                },
+                
+                send_notifications: $('#sendNotifications').is(':checked'),
+                company_id: '{{ company.id }}',
+                hr_id: '{{ hr.user_id }}'
+            };
+            
+            // Collect requirements
+            $('.requirement-input').each(function() {
+                if ($(this).val()) {
+                    formData.requirements.push($(this).val());
+                }
+            });
+            
+            $.ajax({
+                url: '/post_job',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                beforeSend: function() {
+                    $('.btn-primary-custom').html('<span class="spinner-border spinner-border-sm"></span> Posting...');
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $('#jobPostForm').hide();
+                        $('#successMessage').show();
+                        updateProgressBar();
+                    } else {
+                        alert('Error: ' + response.error);
+                        $('.btn-primary-custom').html('<i class="fas fa-paper-plane"></i> Post Job');
+                    }
+                },
+                error: function() {
+                    alert('Error posting job. Please try again.');
+                    $('.btn-primary-custom').html('<i class="fas fa-paper-plane"></i> Post Job');
+                }
+            });
+        }
+        
+        function postAnotherJob() {
+            // Reset form and show step 1
+            $('#jobPostForm').show();
+            $('#successMessage').hide();
+            $('#jobPostForm')[0].reset();
+            $('#jobDescription').text('');
+            $('#descCharCount').text('0');
+            $('.skill-tag').removeClass('selected');
+            $('#requirementsContainer').html(`
+                <div class="requirement-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <input type="text" class="form-control requirement-input" 
+                               placeholder="Add a requirement">
+                        <button type="button" class="btn btn-sm btn-danger ms-2" onclick="removeRequirement(this)">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `);
+            
+            // Reset to step 1
+            $('#step2, #step3, #step4').hide();
+            $('#step1').show();
+            currentStep = 1;
+            updateProgressBar();
+        }
+    </script>
+</body>
+</html>

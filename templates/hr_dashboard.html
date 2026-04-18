@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard - Campus Placement System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light-bg: #ecf0f1;
+            --dark-text: #2c3e50;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, var(--primary) 0%, #34495e 100%);
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+        
+        .logo {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 600;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .nav-item {
+            margin: 5px 10px;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+        
+        .nav-link i {
+            width: 25px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .card-header {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 600;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .stat-card {
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .stat-card-success {
+            background: linear-gradient(135deg, var(--success), #2ecc71);
+        }
+        
+        .stat-card-warning {
+            background: linear-gradient(135deg, var(--warning), #f1c40f);
+        }
+        
+        .stat-card-danger {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 2px solid #dee2e6;
+            padding: 2px;
+        }
+        
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #dee2e6;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            border-top: none;
+            font-weight: 600;
+            color: var(--primary);
+            padding: 12px 15px;
+        }
+        
+        .table td {
+            padding: 12px 15px;
+            vertical-align: middle;
+        }
+        
+        .student-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 10px;
+        }
+        
+        .progress-small {
+            height: 6px;
+            border-radius: 3px;
+        }
+        
+        .match-score {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .score-high {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+        }
+        
+        .score-medium {
+            background: linear-gradient(135deg, #f39c12, #f1c40f);
+        }
+        
+        .score-low {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-shortlisted {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-selected {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-interview {
+            background: #e2d9f3;
+            color: #4a3f69;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            margin: 2px;
+        }
+        
+        .job-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            background: #e3f2fd;
+            color: #1976d2;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin: 2px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+            color: white;
+        }
+        
+        .skill-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 5px 12px;
+            border-radius: 15px;
+            margin: 3px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .skill-tag:hover {
+            background: #bbdefb;
+        }
+        
+        .skill-tag.selected {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .requirement-item {
+            margin-bottom: 10px;
+        }
+        
+        .select2-container .select2-selection--multiple {
+            min-height: 38px;
+            border-radius: 6px;
+        }
+        
+        .select2-container {
+            width: 100% !important;
+            z-index: 1060;
+        }
+        
+        .select2-container--open {
+            z-index: 1060;
+        }
+        
+        .modal {
+            z-index: 1050;
+        }
+        
+        .modal-backdrop {
+            z-index: 1040;
+        }
+        
+        .resume-preview {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .interview-schedule {
+            background: #e8f5e9;
+            border-left: 4px solid #27ae60;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+            
+            .logo span {
+                display: none;
+            }
+            
+            .nav-link span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-briefcase"></i>
+            <span>HR Portal</span>
+        </div>
+        
+        <div class="d-flex flex-column mt-4">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#postJobModal">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Post New Job</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#applications">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Applications</span>
+                        <span id="newApplicationsBadge" class="badge bg-danger float-end" style="display: none;">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#students">
+                        <i class="fas fa-users"></i>
+                        <span>Students</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#interviews">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Interviews</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#reports">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#company">
+                        <i class="fas fa-building"></i>
+                        <span>Company Profile</span>
+                    </a>
+                </li>
+                <li class="nav-item mt-4">
+                    <a class="nav-link text-warning" href="/logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="position-absolute bottom-0 start-0 w-100 p-3 text-center text-white">
+            <small id="companyNameSidebar">{{ hr.company_name if hr and hr.company_name else 'Company' }}</small>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navbar -->
+        <nav class="navbar-custom">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between w-100 align-items-center">
+                    <div>
+                        <div class="d-flex align-items-center">
+                            <img src="{{ url_for('static', filename='uploads/profile_pics/' + hr.profile_pic) if hr and hr.profile_pic else 'https://via.placeholder.com/50' }}" alt="Company Logo" class="company-logo" id="companyLogo">
+                            <div>
+                                <h4 class="mb-0" id="companyNameHeader">{{ hr.company_name if hr and hr.company_name else 'Company' }}</h4>
+                                <small class="text-muted" id="hrInfo">
+                                    <i class="fas fa-user-tie"></i> Welcome, {{ hr.name if hr else 'HR' }} | 
+                                    <i class="fas fa-id-card"></i> {{ hr.id_number if hr else 'HR001' }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="dropdown me-3">
+                            <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-cog"></i> Quick Actions
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#postJobModal">
+                                    <i class="fas fa-plus"></i> Post New Job
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#scheduleInterviewModal">
+                                    <i class="fas fa-calendar-plus"></i> Schedule Interview
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#sendBulkEmailModal">
+                                    <i class="fas fa-envelope"></i> Send Bulk Email
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="/logout">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a></li>
+                            </ul>
+                        </div>
+                        <div class="position-relative me-3">
+                            <i class="fas fa-bell fa-lg text-muted"></i>
+                            <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" {% if notifications_count and notifications_count > 0 %}style="display: inline;"{% else %}style="display: none;"{% endif %}>{{ notifications_count or 0 }}</span>
+                        </div>
+                        <div class="dropdown">
+                            <img src="{{ url_for('static', filename='uploads/profile_pics/' + hr.profile_pic) if hr and hr.profile_pic else 'https://via.placeholder.com/40' }}" alt="Profile" class="rounded-circle" width="40" height="40" data-bs-toggle="dropdown">
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#">
+                                    <i class="fas fa-user"></i> My Profile
+                                </a></li>
+                                <li><a class="dropdown-item" href="#">
+                                    <i class="fas fa-cog"></i> Settings
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/logout">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card stat-card-primary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number" id="activeJobsCount">{{ stats.active_jobs or 0 }}</div>
+                            <div class="stat-label">Active Jobs</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-briefcase"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-card-success">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number" id="totalApplicationsCount">{{ stats.total_applications or 0 }}</div>
+                            <div class="stat-label">Total Applications</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-card-warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number" id="shortlistedCount">{{ stats.shortlisted or 0 }}</div>
+                            <div class="stat-label">Shortlisted</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card stat-card-danger">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="stat-number" id="selectedCount">{{ stats.selected or 0 }}</div>
+                            <div class="stat-label">Selected</div>
+                        </div>
+                        <div class="stat-icon">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Jobs -->
+        <div class="card" id="jobs">
+            <div class="card-header">
+                <h5 class="mb-0">Active Job Postings</h5>
+                <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#postJobModal">
+                    <i class="fas fa-plus"></i> Post New Job
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="jobsTable">
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Department</th>
+                                <th>Applications</th>
+                                <th>Package</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobsTableBody">
+                            {% if active_jobs %}
+                                {% for job in active_jobs %}
+                                <tr data-job-id="{{ job.id }}">
+                                    <td>
+                                        <strong>{{ job.title }}</strong>
+                                        <br><small class="text-muted">{{ job.job_type }} | {{ job.location }}</small>
+                                    </td>
+                                    <td>
+                                        {% for dept in job.departments %}
+                                        <span class="job-tag">{{ dept }}</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress progress-small" style="width: 100px;">
+                                                <div class="progress-bar bg-success" role="progressbar" style="width: {{ job.progress }}%;" aria-valuenow="{{ job.applications }}" aria-valuemin="0" aria-valuemax="{{ job.target }}"></div>
+                                            </div>
+                                            <small class="ms-2">{{ job.applications }}/{{ job.target }}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ job.package }}</span>
+                                    </td>
+                                    <td>
+                                        {% if job.deadline_passed %}
+                                        <span class="text-danger">{{ job.deadline }}</span>
+                                        {% else %}
+                                        <span class="text-success">{{ job.deadline }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if job.deadline_passed %}
+                                        <span class="badge bg-secondary">Expired</span>
+                                        {% else %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-outline-primary action-btn view-applications" data-job-id="{{ job.id }}" onclick="window.location.href='/hr/applications/{{ job.id }}'">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-success action-btn edit-job" data-job-id="{{ job.id }}" onclick="editJob({{ job.id }})">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger action-btn close-job" data-job-id="{{ job.id }}" onclick="closeJob({{ job.id }})">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-info action-btn ai-recommendations" data-job-id="{{ job.id }}" onclick="getAIRecommendationsForJob({{ job.id }})">
+                                                <i class="fas fa-robot"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4">
+                                        <i class="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                                        <h5>No Active Jobs</h5>
+                                        <p class="text-muted">Click "Post New Job" to create your first job posting</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card" id="applications">
+                    <div class="card-header">
+                        <h5 class="mb-0">Recent Applications</h5>
+                        <div class="btn-group">
+                            <button class="btn btn-sm btn-outline-primary active" id="filterAll">All</button>
+                            <button class="btn btn-sm btn-outline-success" id="filterShortlisted">Shortlisted</button>
+                            <button class="btn btn-sm btn-outline-warning" id="filterPending">Pending</button>
+                            <button class="btn btn-sm btn-outline-danger" id="filterRejected">Rejected</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="applicationsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Student</th>
+                                        <th>Job Applied</th>
+                                        <th>AI Match</th>
+                                        <th>Applied Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="applicationsTableBody">
+                                    {% if recent_applications %}
+                                        {% for app in recent_applications %}
+                                        <tr class="application-row" data-status="{{ app.status|lower }}" data-app-id="{{ app.id }}">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <img src="https://via.placeholder.com/40" alt="{{ app.student_name }}" class="student-avatar">
+                                                    <div>
+                                                        <strong>{{ app.student_name }}</strong>
+                                                        <br><small class="text-muted">{{ app.roll_number }}</small>
+                                                        <br><small>{{ app.department }}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <strong>{{ app.job_title }}</strong>
+                                                <br><small class="text-muted">{{ app.department }}</small>
+                                            </td>
+                                            <td>
+                                                {% if app.ai_score >= 75 %}
+                                                <div class="match-score score-high">{{ app.ai_score }}%</div>
+                                                {% elif app.ai_score >= 50 %}
+                                                <div class="match-score score-medium">{{ app.ai_score }}%</div>
+                                                {% else %}
+                                                <div class="match-score score-low">{{ app.ai_score }}%</div>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ app.applied_date }}</td>
+                                            <td>
+                                                {% if app.status == 'Shortlisted' %}
+                                                <span class="status-badge status-shortlisted">{{ app.status }}</span>
+                                                {% elif app.status == 'Selected' %}
+                                                <span class="status-badge status-selected">{{ app.status }}</span>
+                                                {% elif app.status == 'Rejected' %}
+                                                <span class="status-badge status-rejected">{{ app.status }}</span>
+                                                {% else %}
+                                                <span class="status-badge status-pending">{{ app.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    {% if app.has_resume %}
+                                                    <button class="btn btn-sm btn-outline-primary action-btn view-resume" data-resume-url="{{ url_for('static', filename='uploads/' + app.resume_path) if app.resume_path else '#' }}">
+                                                        <i class="fas fa-file-pdf"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                    {% if app.status == 'Pending' %}
+                                                    <button class="btn btn-sm btn-outline-success action-btn shortlist-app" data-app-id="{{ app.id }}" data-student-name="{{ app.student_name }}">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger action-btn reject-app" data-app-id="{{ app.id }}">
+                                                        <i class="fas fa-times"></i>
+                                                    </button>
+                                                    {% endif %}
+                                                    <button class="btn btn-sm btn-outline-info action-btn view-profile" data-student-id="{{ app.student_id }}">
+                                                        <i class="fas fa-user"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="6" class="text-center py-4">
+                                                <i class="fas fa-file-alt fa-3x text-muted mb-3"></i>
+                                                <h5>No Recent Applications</h5>
+                                                <p class="text-muted">Applications will appear here when students apply</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <!-- AI Recommendations -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">AI Recommendations</h5>
+                        <button class="btn btn-sm btn-outline-primary" onclick="refreshRecommendations()">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="aiRecommendations">
+                            {% if ai_recommendations %}
+                                {% for student in ai_recommendations %}
+                                <div class="alert alert-info">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong>{{ student.name }}</strong>
+                                        <span class="badge bg-success">{{ student.match_score }}%</span>
+                                    </div>
+                                    <small class="d-block">{{ student.roll_number }}</small>
+                                    <small class="d-block">CGPA: {{ student.cgpa }}</small>
+                                    <small class="d-block">Skills: {{ student.skills }}</small>
+                                    <div class="mt-2">
+                                        <button class="btn btn-sm btn-primary-custom view-recommendation" data-student-id="{{ student.student_id }}" onclick="viewStudentProfile({{ student.student_id }})">
+                                            View Profile
+                                        </button>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-center py-4">
+                                    <i class="fas fa-robot fa-3x text-muted mb-3"></i>
+                                    <p class="text-muted">No recommendations available</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Upcoming Interviews -->
+                <div class="card" id="interviews">
+                    <div class="card-header">
+                        <h5 class="mb-0">Today's Interviews</h5>
+                    </div>
+                    <div class="card-body" id="todays-interviews">
+                        {% if today_interviews %}
+                            {% for interview in today_interviews %}
+                            <div class="interview-schedule">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong>{{ interview.student_name }}</strong>
+                                    <span class="badge bg-info">{{ interview.round }}</span>
+                                </div>
+                                <small class="d-block">
+                                    <i class="fas fa-clock"></i> {{ interview.time }}
+                                    <i class="fas fa-user ms-3"></i> {{ interview.interviewer }}
+                                </small>
+                                <small class="d-block mt-1">{{ interview.job_title }}</small>
+                                <div class="mt-2">
+                                    {% if interview.mode == 'Online' and interview.link %}
+                                    <button class="btn btn-sm btn-outline-primary" onclick="window.open('{{ interview.link }}', '_blank')">
+                                        <i class="fas fa-video"></i> Join
+                                    </button>
+                                    {% endif %}
+                                    <button class="btn btn-sm btn-outline-success mark-interview-done" data-interview-id="{{ interview.id }}">
+                                        <i class="fas fa-check"></i> Mark Done
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No interviews scheduled for today</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Search -->
+        <div class="card" id="students">
+            <div class="card-header">
+                <h5 class="mb-0">Student Search</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label">Department</label>
+                        <select class="form-select" id="searchDepartment">
+                            <option value="">All Departments</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Information Technology">Information Technology</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                            <option value="MCA">MCA</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Year</label>
+                        <select class="form-select" id="searchYear">
+                            <option value="">All Years</option>
+                            <option value="4">Final Year</option>
+                            <option value="3">Third Year</option>
+                            <option value="2">Second Year</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">CGPA</label>
+                        <select class="form-select" id="searchCGPA">
+                            <option value="">Any CGPA</option>
+                            <option value="9">9.0+</option>
+                            <option value="8">8.0+</option>
+                            <option value="7">7.0+</option>
+                            <option value="6">6.0+</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <button class="btn btn-primary-custom w-100" onclick="searchStudents()">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="searchResults">
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <h5>Search for Students</h5>
+                        <p class="text-muted">Use the filters above to search for students</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Post Job Modal -->
+    <div class="modal fade" id="postJobModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Post New Job Opening</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="postJobForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Job Title *</label>
+                                <input type="text" class="form-control" id="jobTitle" placeholder="e.g., Software Engineer" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Job Type *</label>
+                                <select class="form-select" id="jobType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="Full Time" selected>Full Time</option>
+                                    <option value="Internship">Internship</option>
+                                    <option value="Part Time">Part Time</option>
+                                    <option value="Contract">Contract</option>
+                                    <option value="Remote">Remote</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Eligible Departments *</label>
+                                <select class="form-select select2-department" id="jobDepartment" multiple required>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Information Technology">Information Technology</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Civil">Civil</option>
+                                    <option value="MBA">MBA</option>
+                                    <option value="MCA" selected>MCA</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Location *</label>
+                                <input type="text" class="form-control" id="jobLocation" placeholder="e.g., Bangalore, Remote" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Salary Package *</label>
+                                <input type="text" class="form-control" id="jobPackage" placeholder="e.g., 6-8 LPA" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Number of Openings</label>
+                                <input type="number" class="form-control" id="jobOpenings" min="1" value="1">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Job Description *</label>
+                            <textarea class="form-control" id="jobDescription" rows="4" placeholder="Describe the job responsibilities, role, and expectations..." required></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Requirements</label>
+                            <div id="requirementsContainer">
+                                <div class="requirement-item mb-2">
+                                    <div class="d-flex">
+                                        <input type="text" class="form-control requirement-input me-2" placeholder="Add a requirement (e.g., Knowledge of REST APIs)">
+                                        <button type="button" class="btn btn-sm btn-success" onclick="addRequirement()">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Skills Required *</label>
+                            <select class="form-select select2-skills" id="jobSkills" multiple required>
+                                <option value="Python">Python</option>
+                                <option value="Java">Java</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="React">React</option>
+                                <option value="Node.js">Node.js</option>
+                                <option value="SQL">SQL</option>
+                                <option value="MongoDB">MongoDB</option>
+                                <option value="AWS">AWS</option>
+                                <option value="Docker">Docker</option>
+                                <option value="Machine Learning">Machine Learning</option>
+                                <option value="Data Analysis">Data Analysis</option>
+                                <option value="C++">C++</option>
+                                <option value="C#">C#</option>
+                                <option value="HTML">HTML</option>
+                                <option value="CSS">CSS</option>
+                                <option value="PHP">PHP</option>
+                            </select>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Preferred Skills (Optional)</label>
+                                <div class="skill-tags-container border p-2 rounded">
+                                    <span class="skill-tag" onclick="toggleSkill(this)">Leadership</span>
+                                    <span class="skill-tag" onclick="toggleSkill(this)">Communication</span>
+                                    <span class="skill-tag" onclick="toggleSkill(this)">Teamwork</span>
+                                    <span class="skill-tag" onclick="toggleSkill(this)">Problem Solving</span>
+                                    <span class="skill-tag" onclick="toggleSkill(this)">Agile</span>
+                                    <span class="skill-tag" onclick="toggleSkill(this)">Scrum</span>
+                                    <span class="skill-tag" onclick="toggleSkill(this)">Project Management</span>
+                                </div>
+                                <input type="hidden" id="preferredSkills">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Min CGPA</label>
+                                <input type="number" class="form-control" id="jobCGPA" min="0" max="10" step="0.1" placeholder="e.g., 6.5">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Max Backlogs</label>
+                                <input type="number" class="form-control" id="jobBacklogs" min="0" value="0">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Application Deadline *</label>
+                                <input type="date" class="form-control" id="jobDeadline" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Additional Criteria</label>
+                                <textarea class="form-control" id="additionalCriteria" rows="2" placeholder="Any other specific requirements..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="sendNotification" checked>
+                            <label class="form-check-label" for="sendNotification">
+                                Send email notification to eligible students
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" id="postJobBtn" onclick="postJob()">
+                        <i class="fas fa-paper-plane"></i> Post Job
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Interview Modal -->
+    <div class="modal fade" id="scheduleInterviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Schedule Interview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="scheduleInterviewForm">
+                        <div class="mb-3">
+                            <label class="form-label">Select Application</label>
+                            <select class="form-select" id="interviewApplication" required>
+                                <option value="">Choose Application</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Round Type</label>
+                            <input type="text" class="form-control" id="interviewRoundType" placeholder="e.g., Technical Round 1" required>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" id="interviewDate" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Time</label>
+                                <input type="time" class="form-control" id="interviewTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Interviewer</label>
+                            <input type="text" class="form-control" id="interviewer" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mode</label>
+                            <select class="form-select" id="interviewMode" required>
+                                <option value="Online">Online</option>
+                                <option value="Offline">Offline</option>
+                                <option value="Telephonic">Telephonic</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Meeting Link (if online)</label>
+                            <input type="url" class="form-control" id="meetingLink" placeholder="https://meet.google.com/...">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="scheduleInterview()">Schedule</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.1/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.1/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        // Global variables
+        let selectedSkills = [];
+        let jobsTable, applicationsTable;
+        
+        $(document).ready(function() {
+            // Initialize DataTables
+            if ($('#jobsTable tbody tr').length > 0 && $('#jobsTable tbody tr td[colspan]').length === 0) {
+                jobsTable = $('#jobsTable').DataTable({
+                    pageLength: 10,
+                    order: [[0, 'asc']],
+                    searching: true,
+                    lengthChange: true
+                });
+            }
+            
+            if ($('#applicationsTable tbody tr').length > 0 && $('#applicationsTable tbody tr td[colspan]').length === 0) {
+                applicationsTable = $('#applicationsTable').DataTable({
+                    pageLength: 10,
+                    order: [[3, 'desc']],
+                    searching: true,
+                    lengthChange: true
+                });
+            }
+            
+            // Initialize Select2
+            $('.select2-department').select2({
+                placeholder: "Select Department(s)",
+                allowClear: true,
+                dropdownParent: $('#postJobModal'),
+                width: '100%'
+            });
+            
+            $('.select2-skills').select2({
+                placeholder: "Select Required Skills",
+                allowClear: true,
+                tags: true,
+                dropdownParent: $('#postJobModal'),
+                width: '100%'
+            });
+            
+            // Set minimum deadline date (tomorrow)
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+            $('#jobDeadline').attr('min', tomorrowStr);
+            $('#jobDeadline').val(tomorrowStr);
+            
+            // Set minimum interview date (today)
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            $('#interviewDate').attr('min', todayStr);
+            
+            // Event Listeners
+            setupEventListeners();
+            
+            // Show notification badge if > 0
+            {% if notifications_count and notifications_count > 0 %}
+            $('#notificationBadge').show();
+            {% endif %}
+        });
+        
+        function setupEventListeners() {
+            // Filter applications
+            $('#filterAll').click(function() {
+                $('.application-row').show();
+                $('.btn-group .btn').removeClass('active');
+                $(this).addClass('active');
+                if (applicationsTable) {
+                    applicationsTable.search('').columns().search('').draw();
+                }
+            });
+            
+            $('#filterShortlisted').click(function() {
+                filterApplications('shortlisted');
+            });
+            
+            $('#filterPending').click(function() {
+                filterApplications('pending');
+            });
+            
+            $('#filterRejected').click(function() {
+                filterApplications('rejected');
+            });
+            
+            // View resume
+            $(document).on('click', '.view-resume', function() {
+                const resumeUrl = $(this).data('resume-url');
+                if (resumeUrl && resumeUrl !== '#') {
+                    window.open(resumeUrl, '_blank');
+                } else {
+                    alert('Resume not available');
+                }
+            });
+            
+            // Shortlist application
+            $(document).on('click', '.shortlist-app', function() {
+                const appId = $(this).data('app-id');
+                const studentName = $(this).data('student-name');
+                shortlistApplication(appId, studentName);
+            });
+            
+            // Reject application
+            $(document).on('click', '.reject-app', function() {
+                const appId = $(this).data('app-id');
+                rejectApplication(appId);
+            });
+            
+            // Mark interview done
+            $(document).on('click', '.mark-interview-done', function() {
+                const interviewId = $(this).data('interview-id');
+                markInterviewDone(interviewId);
+            });
+            
+            // View profile - UPDATED to use correct route
+            $(document).on('click', '.view-profile', function() {
+                const studentId = $(this).data('student-id');
+                viewStudentProfile(studentId);
+            });
+            
+            // View recommendation - UPDATED to use correct route
+            $(document).on('click', '.view-recommendation', function() {
+                const studentId = $(this).data('student-id');
+                viewStudentProfile(studentId);
+            });
+        }
+        
+        function filterApplications(status) {
+            if (applicationsTable) {
+                applicationsTable.column(4).search(status, true, false).draw();
+            } else {
+                $('.application-row').hide();
+                $(`.application-row[data-status="${status}"]`).show();
+            }
+            $('.btn-group .btn').removeClass('active');
+            $('#filter' + status.charAt(0).toUpperCase() + status.slice(1)).addClass('active');
+        }
+        
+        function addRequirement() {
+            const container = $('#requirementsContainer');
+            const newItem = `
+            <div class="requirement-item mb-2">
+                <div class="d-flex">
+                    <input type="text" class="form-control requirement-input me-2" placeholder="Add another requirement">
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeRequirement(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>`;
+            container.append(newItem);
+        }
+        
+        function removeRequirement(button) {
+            $(button).closest('.requirement-item').remove();
+        }
+        
+        function toggleSkill(element) {
+            $(element).toggleClass('selected');
+            updateSelectedSkills();
+        }
+        
+        function updateSelectedSkills() {
+            selectedSkills = [];
+            $('.skill-tag.selected').each(function() {
+                selectedSkills.push($(this).text().trim());
+            });
+            $('#preferredSkills').val(selectedSkills.join(','));
+        }
+        
+        function postJob() {
+            const postBtn = $('#postJobBtn');
+            const originalText = postBtn.html();
+            
+            const requirements = [];
+            $('.requirement-input').each(function() {
+                const val = $(this).val().trim();
+                if (val) {
+                    requirements.push(val);
+                }
+            });
+            
+            const departments = $('#jobDepartment').val();
+            const skills = $('#jobSkills').val();
+            
+            const title = $('#jobTitle').val().trim();
+            const type = $('#jobType').val();
+            const location = $('#jobLocation').val().trim();
+            const package_ = $('#jobPackage').val().trim();
+            const description = $('#jobDescription').val().trim();
+            const deadline = $('#jobDeadline').val();
+            
+            if (!title) {
+                alert('Please enter job title');
+                $('#jobTitle').focus();
+                return;
+            }
+            if (!type) {
+                alert('Please select job type');
+                $('#jobType').focus();
+                return;
+            }
+            if (!departments || departments.length === 0) {
+                alert('Please select at least one eligible department');
+                return;
+            }
+            if (!location) {
+                alert('Please enter job location');
+                $('#jobLocation').focus();
+                return;
+            }
+            if (!package_) {
+                alert('Please enter salary package');
+                $('#jobPackage').focus();
+                return;
+            }
+            if (!description) {
+                alert('Please enter job description');
+                $('#jobDescription').focus();
+                return;
+            }
+            if (!skills || skills.length === 0) {
+                alert('Please select at least one required skill');
+                return;
+            }
+            if (!deadline) {
+                alert('Please select application deadline');
+                $('#jobDeadline').focus();
+                return;
+            }
+            
+            const formData = {
+                title: title,
+                description: description,
+                job_type: type,
+                location: location,
+                salary_package: package_,
+                required_skills: skills.join(','),
+                requirements: requirements,
+                preferred_skills: $('#preferredSkills').val() || '',
+                eligible_departments: departments.join(','),
+                min_cgpa: $('#jobCGPA').val() || null,
+                max_backlogs: $('#jobBacklogs').val() || 0,
+                openings: $('#jobOpenings').val() || 1,
+                deadline: deadline,
+                eligibility_criteria: $('#additionalCriteria').val() || '',
+                send_notifications: $('#sendNotification').is(':checked')
+            };
+            
+            console.log('Submitting job data:', formData);
+            
+            postBtn.html('<span class="spinner-border spinner-border-sm"></span> Posting...').prop('disabled', true);
+            
+            $.ajax({
+                url: '/hr/post_job',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function(response) {
+                    if (response.success) {
+                        alert('Job posted successfully! ' + (response.notification_count ? response.notification_count + ' students notified.' : ''));
+                        $('#postJobModal').modal('hide');
+                        $('#postJobForm')[0].reset();
+                        $('#jobDepartment').val(null).trigger('change');
+                        $('#jobSkills').val(null).trigger('change');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                        postBtn.html(originalText).prop('disabled', false);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error posting job:', error);
+                    let errorMsg = 'Error posting job. Please try again.';
+                    if (xhr.responseJSON && xhr.responseJSON.error) {
+                        errorMsg = xhr.responseJSON.error;
+                    }
+                    alert(errorMsg);
+                    postBtn.html(originalText).prop('disabled', false);
+                }
+            });
+        }
+        
+        function shortlistApplication(appId, studentName) {
+            if (confirm('Shortlist ' + studentName + ' for next round?')) {
+                updateApplicationStatus(appId, 'Shortlisted', studentName);
+            }
+        }
+        
+        function rejectApplication(appId) {
+            if (confirm('Are you sure you want to reject this application?')) {
+                updateApplicationStatus(appId, 'Rejected', '');
+            }
+        }
+        
+        function updateApplicationStatus(appId, status, studentName) {
+            $.ajax({
+                url: '/hr/update_application_status',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    application_id: appId,
+                    status: status,
+                    notes: 'Status changed to ' + status + ' by HR'
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        alert('Application status updated to ' + status + ' successfully!');
+                        
+                        const row = $(`tr[data-app-id="${appId}"]`);
+                        const statusBadge = row.find('.status-badge');
+                        
+                        if (status === 'Shortlisted') {
+                            statusBadge.removeClass('status-pending').addClass('status-shortlisted').text('Shortlisted');
+                            row.attr('data-status', 'shortlisted');
+                            const currentCount = parseInt($('#shortlistedCount').text());
+                            $('#shortlistedCount').text(currentCount + 1);
+                        } else if (status === 'Rejected') {
+                            statusBadge.removeClass('status-pending').addClass('status-rejected').text('Rejected');
+                            row.attr('data-status', 'rejected');
+                        } else if (status === 'Selected') {
+                            statusBadge.removeClass('status-interview').addClass('status-selected').text('Selected');
+                            row.attr('data-status', 'selected');
+                            const currentCount = parseInt($('#selectedCount').text());
+                            $('#selectedCount').text(currentCount + 1);
+                        }
+                        
+                        row.find('.shortlist-app, .reject-app').remove();
+                        
+                        if (applicationsTable) {
+                            applicationsTable.draw();
+                        }
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                },
+                error: function() {
+                    alert('Error updating application status');
+                }
+            });
+        }
+        
+        function closeJob(jobId) {
+            if (confirm('Are you sure you want to close this job posting?')) {
+                $.ajax({
+                    url: '/hr/close_job/' + jobId,
+                    method: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            alert('Job closed successfully!');
+                            location.reload();
+                        } else {
+                            alert('Error: ' + response.error);
+                        }
+                    },
+                    error: function() {
+                        alert('Error closing job');
+                    }
+                });
+            }
+        }
+        
+        function editJob(jobId) {
+            alert('Edit functionality for Job ID: ' + jobId + ' will be implemented soon.');
+        }
+        
+        function getAIRecommendationsForJob(jobId) {
+            $.ajax({
+                url: '/api/job_recommendations/' + jobId,
+                method: 'GET',
+                success: function(response) {
+                    let message = 'AI Recommendations for this job:\n\n';
+                    if (response && response.length > 0) {
+                        response.forEach(function(student, index) {
+                            message += (index + 1) + '. ' + student.name + ' (' + student.roll_number + ') - Score: ' + student.ai_score + '%\n';
+                            message += '   CGPA: ' + student.cgpa + ', Skills: ' + student.skills + '\n\n';
+                        });
+                    } else {
+                        message += 'No recommendations found.';
+                    }
+                    alert(message);
+                },
+                error: function() {
+                    alert('Error fetching recommendations');
+                }
+            });
+        }
+        
+        function refreshRecommendations() {
+            $('#aiRecommendations').html(`
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2">Refreshing recommendations...</p>
+                </div>
+            `);
+            
+            setTimeout(function() {
+                location.reload();
+            }, 1500);
+        }
+        
+        function searchStudents() {
+            const department = $('#searchDepartment').val();
+            const year = $('#searchYear').val();
+            const cgpa = $('#searchCGPA').val();
+            
+            $('#searchResults').html(`
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary"></div>
+                    <p class="mt-2">Searching students...</p>
+                </div>
+            `);
+            
+            $.ajax({
+                url: '/api/search_students',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    department: department,
+                    year: year,
+                    cgpa: cgpa
+                }),
+                success: function(response) {
+                    let html = '';
+                    if (response && response.length > 0) {
+                        html = '<div class="table-responsive"><table class="table table-hover">';
+                        html += '<thead><tr><th>Name</th><th>Roll No</th><th>Department</th><th>CGPA</th><th>Actions</th></tr></thead><tbody>';
+                        response.forEach(function(student) {
+                            html += '<tr>';
+                            html += '<td><strong>' + student.name + '</strong></td>';
+                            html += '<td>' + student.roll_number + '</td>';
+                            html += '<td>' + student.department + '</td>';
+                            html += '<td>' + student.cgpa + '</td>';
+                            html += '<td><button class="btn btn-sm btn-outline-primary" onclick="viewStudentProfile(' + student.student_id + ')">View Profile</button></td>';
+                            html += '</tr>';
+                        });
+                        html += '</tbody></table></div>';
+                    } else {
+                        html = `
+                            <div class="text-center py-5">
+                                <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                <h5>No Students Found</h5>
+                                <p class="text-muted">Try different search filters</p>
+                            </div>
+                        `;
+                    }
+                    $('#searchResults').html(html);
+                },
+                error: function() {
+                    $('#searchResults').html(`
+                        <div class="text-center py-5">
+                            <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+                            <h5>Error Searching Students</h5>
+                            <p class="text-muted">Please try again later</p>
+                        </div>
+                    `);
+                }
+            });
+        }
+        
+        // UPDATED function to view student profile
+        function viewStudentProfile(studentId) {
+            window.location.href = '/hr/student-profile/' + studentId;
+        }
+        
+        function markInterviewDone(interviewId) {
+            if (confirm('Mark this interview as completed?')) {
+                $.ajax({
+                    url: '/hr/mark_interview_done/' + interviewId,
+                    method: 'POST',
+                    success: function(response) {
+                        if (response.success) {
+                            alert('Interview marked as completed');
+                            $(`.interview-schedule:has(button[data-interview-id="${interviewId}"])`).remove();
+                        } else {
+                            alert('Error: ' + response.error);
+                        }
+                    },
+                    error: function() {
+                        alert('Error marking interview as completed');
+                    }
+                });
+            }
+        }
+        
+        function scheduleInterview() {
+            const applicationId = $('#interviewApplication').val();
+            const roundType = $('#interviewRoundType').val();
+            const date = $('#interviewDate').val();
+            const time = $('#interviewTime').val();
+            const interviewer = $('#interviewer').val();
+            const mode = $('#interviewMode').val();
+            const link = $('#meetingLink').val();
+            
+            if (!applicationId || !roundType || !date || !time || !interviewer) {
+                alert('Please fill all required fields');
+                return;
+            }
+            
+            const data = {
+                application_id: parseInt(applicationId),
+                round_type: roundType,
+                schedule_date: date,
+                schedule_time: time,
+                interviewer: interviewer,
+                interview_mode: mode,
+                meeting_link: link
+            };
+            
+            $.ajax({
+                url: '/hr/schedule_interview',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        alert('Interview scheduled successfully!');
+                        $('#scheduleInterviewModal').modal('hide');
+                        $('#scheduleInterviewForm')[0].reset();
+                    } else {
+                        alert('Error: ' + response.error);
+                    }
+                },
+                error: function() {
+                    alert('Error scheduling interview');
+                }
+            });
+        }
+        
+        $(document).keydown(function(e) {
+            if (e.ctrlKey && e.key === 'j') {
+                e.preventDefault();
+                $('#postJobModal').modal('show');
+            }
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                $('#searchDepartment').focus();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCA Semester Marks - Teacher Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            background-color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .marks-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        
+        .marks-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #1a252f, #2980b9);
+            color: white;
+        }
+        
+        .semester-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .semester-1 { background: #e3f2fd; color: #1976d2; }
+        .semester-2 { background: #e8f5e9; color: #388e3c; }
+        .semester-3 { background: #fff3e0; color: #ef6c00; }
+        .semester-4 { background: #f3e5f5; color: #7b1fa2; }
+        .semester-5 { background: #e0f2f1; color: #009688; }
+        .semester-6 { background: #fce4ec; color: #c2185b; }
+        
+        .grade-O { background: #d4edda; color: #155724; }
+        .grade-A { background: #d1ecf1; color: #0c5460; }
+        .grade-B { background: #fff3cd; color: #856404; }
+        .grade-C { background: #f8d7da; color: #721c24; }
+        .grade-F { background: #dc3545; color: white; }
+        
+        .modal-content {
+            border: none;
+            border-radius: 15px;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .student-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .student-card:hover {
+            border-color: var(--secondary);
+            background: #f8f9fa;
+        }
+        
+        .student-card.selected {
+            border: 2px solid var(--secondary);
+            background: #e3f2fd;
+        }
+        
+        .marks-table th {
+            background: #f8f9fa;
+        }
+        
+        .subject-row {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="marks-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1><i class="fas fa-chart-line"></i> MCA Semester Marks Management</h1>
+                    <p class="mb-0">
+                        <i class="fas fa-user-tie"></i> {{ teacher.name }} | 
+                        <i class="fas fa-university"></i> MCA Department
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-light">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="marksTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload" type="button">
+                    <i class="fas fa-upload"></i> Bulk Upload Marks
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="manual-tab" data-bs-toggle="tab" data-bs-target="#manual" type="button">
+                    <i class="fas fa-edit"></i> Manual Entry
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="view-tab" data-bs-toggle="tab" data-bs-target="#view" type="button">
+                    <i class="fas fa-eye"></i> View Marks
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Bulk Upload Tab -->
+            <div class="tab-pane fade show active" id="upload">
+                <div class="marks-container">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            Upload Excel file with columns: Roll Number, Subject, Marks Obtained, Total Marks (optional), Grade (optional)
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Select Semester *</label>
+                                <select class="form-select" name="semester" required>
+                                    <option value="">Choose Semester</option>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Academic Year</label>
+                                <input type="text" class="form-control" name="academic_year" value="2024-2025">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="marks_file" class="form-label">Select Excel File</label>
+                            <input type="file" class="form-control" id="marks_file" name="marks_file" 
+                                   accept=".xlsx,.xls" required>
+                            <div class="mt-2">
+                                <small class="text-muted">File name: </small>
+                                <small id="fileName">No file selected</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="fas fa-upload"></i> Upload Marks
+                            </button>
+                            <a href="/static/templates/mca_marks_template.xlsx" class="btn btn-outline-success ms-2">
+                                <i class="fas fa-download"></i> Download Template
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Manual Entry Tab -->
+            <div class="tab-pane fade" id="manual">
+                <div class="marks-container">
+                    <form method="POST">
+                        <input type="hidden" name="add_single_marks" value="1">
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Select Student *</label>
+                                <select class="form-select" id="studentSelect" name="roll_number" required>
+                                    <option value="">Choose Student</option>
+                                    {% for student in students %}
+                                    <option value="{{ student.roll_number }}">
+                                        {{ student.roll_number }} - {{ student.name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Semester *</label>
+                                <select class="form-select" name="semester" required>
+                                    <option value="">Choose Semester</option>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                    <option value="3">Semester 3</option>
+                                    <option value="4">Semester 4</option>
+                                    <option value="5">Semester 5</option>
+                                    <option value="6">Semester 6</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Academic Year</label>
+                                <input type="text" class="form-control" name="academic_year" value="2024-2025">
+                            </div>
+                        </div>
+                        
+                        <div id="subjectsContainer">
+                            <div class="subject-row">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Subject Name</label>
+                                        <input type="text" class="form-control" name="subject[]" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Marks Obtained</label>
+                                        <input type="number" class="form-control" name="marks_obtained[]" min="0" max="100" step="0.01" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Total Marks</label>
+                                        <input type="number" class="form-control" name="total_marks[]" value="100" min="1">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-outline-primary" onclick="addSubject()">
+                                <i class="fas fa-plus"></i> Add Another Subject
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary-custom">
+                                <i class="fas fa-save"></i> Save Marks
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- View Marks Tab -->
+            <div class="tab-pane fade" id="view">
+                <div class="marks-container">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Select Student</label>
+                            <select class="form-select" id="viewStudentSelect">
+                                <option value="">Choose Student</option>
+                                {% for student in students %}
+                                <option value="{{ student.data_id }}">
+                                    {{ student.roll_number }} - {{ student.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div id="studentMarksDisplay" style="display: none;">
+                        <h5 id="selectedStudentName" class="mb-3"></h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Semester 1</h6>
+                                    </div>
+                                    <div class="card-body" id="semester1Marks">
+                                        <p class="text-muted">No marks entered yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Semester 2</h6>
+                                    </div>
+                                    <div class="card-body" id="semester2Marks">
+                                        <p class="text-muted">No marks entered yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Semester 3</h6>
+                                    </div>
+                                    <div class="card-body" id="semester3Marks">
+                                        <p class="text-muted">No marks entered yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Semester 4</h6>
+                                    </div>
+                                    <div class="card-body" id="semester4Marks">
+                                        <p class="text-muted">No marks entered yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Semester 5</h6>
+                                    </div>
+                                    <div class="card-body" id="semester5Marks">
+                                        <p class="text-muted">No marks entered yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card">
+                                    <div class="card-header bg-light">
+                                        <h6 class="mb-0">Semester 6</h6>
+                                    </div>
+                                    <div class="card-body" id="semester6Marks">
+                                        <p class="text-muted">No marks entered yet</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Marks Entries -->
+        <div class="marks-container mt-4">
+            <h4 class="mb-4">Recent Marks Entries</h4>
+            
+            <div class="table-responsive">
+                <table class="table table-hover" id="marksTable">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Roll Number</th>
+                            <th>Semester</th>
+                            <th>Subject</th>
+                            <th>Marks</th>
+                            <th>Grade</th>
+                            <th>Academic Year</th>
+                            <th>Entered Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for mark in marks_entries %}
+                        <tr>
+                            <td>
+                                {% if mark.student %}
+                                    {{ mark.student.name }}
+                                {% elif mark.student_data %}
+                                    {{ mark.student_data.name }}
+                                {% else %}
+                                    Unknown
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if mark.student %}
+                                    {{ mark.student.id_number }}
+                                {% elif mark.student_data %}
+                                    {{ mark.student_data.roll_number }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="semester-badge semester-{{ mark.semester }}">
+                                    Sem {{ mark.semester }}
+                                </span>
+                            </td>
+                            <td>{{ mark.subject_name }}</td>
+                            <td>{{ mark.marks_obtained }}/{{ mark.total_marks }} ({{ "%.1f"|format(mark.percentage) }}%)</td>
+                            <td>
+                                <span class="grade-{{ mark.grade }} px-2 py-1 rounded">
+                                    {{ mark.grade }}
+                                </span>
+                            </td>
+                            <td>{{ mark.academic_year }}</td>
+                            <td>{{ mark.entered_date.strftime('%Y-%m-%d') if mark.entered_date else '' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.1/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.1/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Initialize DataTable
+            $('#marksTable').DataTable({
+                pageLength: 25,
+                order: [[7, 'desc']]
+            });
+            
+            // Initialize Select2
+            $('#studentSelect, #viewStudentSelect').select2({
+                placeholder: "Select Student",
+                allowClear: true
+            });
+            
+            // File input change handler
+            $('#marks_file').change(function() {
+                const fileName = $(this).val().split('\\').pop();
+                $('#fileName').text(fileName || 'No file selected');
+            });
+            
+            // View student select change handler
+            $('#viewStudentSelect').change(function() {
+                const studentDataId = $(this).val();
+                if (studentDataId) {
+                    loadStudentMarks(studentDataId);
+                } else {
+                    $('#studentMarksDisplay').hide();
+                }
+            });
+        });
+        
+        // Function to add subject row in manual entry
+        function addSubject() {
+            const container = $('#subjectsContainer');
+            const newRow = `
+            <div class="subject-row mt-2">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">Subject Name</label>
+                        <input type="text" class="form-control" name="subject[]" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Marks Obtained</label>
+                        <input type="number" class="form-control" name="marks_obtained[]" min="0" max="100" step="0.01" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Total Marks</label>
+                        <input type="number" class="form-control" name="total_marks[]" value="100" min="1">
+                    </div>
+                </div>
+                <div class="text-end mt-2">
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeSubject(this)">
+                        <i class="fas fa-times"></i> Remove
+                    </button>
+                </div>
+            </div>`;
+            container.append(newRow);
+        }
+        
+        // Function to remove subject row
+        function removeSubject(btn) {
+            $(btn).closest('.subject-row').remove();
+        }
+        
+        // Function to load student marks
+        function loadStudentMarks(studentDataId) {
+            $.ajax({
+                url: '/teacher/mca-marks/student/' + studentDataId,
+                method: 'GET',
+                beforeSend: function() {
+                    $('#studentMarksDisplay').hide();
+                    $('body').append('<div class="text-center position-fixed top-50 start-50 translate-middle"><div class="spinner-border text-primary"></div></div>');
+                },
+                success: function(response) {
+                    $('.spinner-border').parent().remove();
+                    if (response.success) {
+                        const data = response.data;
+                        $('#selectedStudentName').text(`${data.student.name} (${data.student.roll_number})`);
+                        
+                        // Clear all semester displays
+                        for (let i = 1; i <= 6; i++) {
+                            $(`#semester${i}Marks`).html('<p class="text-muted">No marks entered yet</p>');
+                        }
+                        
+                        // Populate marks
+                        for (let sem in data.marks_by_semester) {
+                            let html = '<table class="table table-sm">';
+                            html += '<tr><th>Subject</th><th>Marks</th><th>Grade</th></tr>';
+                            
+                            data.marks_by_semester[sem].forEach(mark => {
+                                html += `
+                                <tr>
+                                    <td>${mark.subject_name}</td>
+                                    <td>${mark.marks_obtained}/${mark.total_marks} (${mark.percentage.toFixed(1)}%)</td>
+                                    <td><span class="grade-${mark.grade} px-2 py-1 rounded">${mark.grade}</span></td>
+                                </tr>`;
+                            });
+                            
+                            html += '</table>';
+                            $(`#semester${sem}Marks`).html(html);
+                        }
+                        
+                        $('#studentMarksDisplay').show();
+                    } else {
+                        alert('Error loading marks: ' + response.error);
+                    }
+                },
+                error: function() {
+                    $('.spinner-border').parent().remove();
+                    alert('Error loading student marks');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

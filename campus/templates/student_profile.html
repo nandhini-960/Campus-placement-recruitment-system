@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Profile - Campus Placement System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light-bg: #ecf0f1;
+            --dark-text: #2c3e50;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .profile-stats {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+            border: 1px solid rgba(52, 152, 219, 0.1);
+        }
+        
+        .profile-stats:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+            border: 1px solid rgba(52, 152, 219, 0.1);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+        }
+        
+        .card-header {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 600;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--primary);
+            border-radius: 15px 15px 0 0 !important;
+        }
+        
+        .skill-badge {
+            background: #e3f2fd;
+            color: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            display: inline-block;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .skill-badge:hover {
+            transform: translateY(-2px);
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e9ecef;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 5px;
+        }
+        
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--secondary);
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-edit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+            color: white;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+            color: white;
+        }
+        
+        .resume-preview {
+            border: 2px dashed #dee2e6;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .resume-preview:hover {
+            border-color: var(--secondary);
+            background: rgba(52, 152, 219, 0.05);
+            transform: translateY(-5px);
+        }
+        
+        .modal-content {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            border: none;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid #e0e7ff;
+            padding: 20px;
+        }
+        
+        .select2-container .select2-selection--multiple {
+            min-height: 38px;
+            border-radius: 10px;
+            border: 2px solid #e0e7ff;
+        }
+        
+        .select2-container .select2-selection--multiple:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+        
+        .select2-container .select2-selection--multiple .select2-selection__choice {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 2px 8px;
+        }
+        
+        .profile-completion {
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .profile-completion .progress-bar {
+            transition: width 1s ease-in-out;
+        }
+        
+        .progress-bar-dynamic {
+            width: 0%;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e0e7ff;
+            border-radius: 10px;
+            padding: 10px 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+        
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            border: 2px solid #e0e7ff;
+            border-radius: 5px;
+            margin-right: 8px;
+        }
+        
+        .form-check-input:checked {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+        
+        .form-check-label {
+            color: var(--dark-text);
+        }
+        
+        .badge {
+            padding: 6px 12px;
+            font-weight: 500;
+        }
+        
+        .badge.bg-success {
+            background: var(--success) !important;
+        }
+        
+        .badge.bg-warning {
+            background: var(--warning) !important;
+        }
+        
+        .badge.bg-danger {
+            background: var(--danger) !important;
+        }
+        
+        .badge.bg-info {
+            background: var(--secondary) !important;
+        }
+        
+        .badge.bg-primary {
+            background: var(--primary) !important;
+        }
+        
+        .alert {
+            border-radius: 15px;
+            border: none;
+            padding: 15px 20px;
+        }
+        
+        .alert-info {
+            background: linear-gradient(135deg, #d1ecf1, #bee5eb);
+            color: #0c5460;
+        }
+        
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+        }
+        
+        a {
+            color: var(--secondary);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        a:hover {
+            color: var(--primary);
+        }
+        
+        .btn-outline-primary {
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline-primary:hover {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-outline-dark {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-outline-dark:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: white;
+            border: 2px solid #e0e7ff;
+            color: var(--primary);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-secondary:hover {
+            background: #f8faff;
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .text-muted {
+            color: #6c757d !important;
+        }
+        
+        @media (max-width: 768px) {
+            .profile-header h1 {
+                font-size: 2rem;
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+        }
+    </style>
+</head>
+<body>
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <img src="{{ student.profile_pic or 'https://via.placeholder.com/150' }}" 
+                         alt="Profile" class="profile-avatar mb-3">
+                    <div>
+                        <span class="badge bg-success">Profile Active</span>
+                    </div>
+                </div>
+                <div class="col-md-9">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h1 class="mb-2">{{ student.name }}</h1>
+                            <div class="mb-3">
+                                <span class="me-3">
+                                    <i class="fas fa-id-card"></i> Student ID: {{ student.id_number }}
+                                </span>
+                                <span class="me-3">
+                                    <i class="fas fa-university"></i> {{ student.department }}
+                                </span>
+                                <span>
+                                    <i class="fas fa-calendar"></i> Year: {{ student.year }}
+                                </span>
+                            </div>
+                           <p class="mb-0" style="opacity: 0.9;">{{ student.bio or 'No bio added yet' }}</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-light" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Profile Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ stats.applied_jobs }}</div>
+                        <div class="stat-label">Jobs Applied</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ stats.shortlisted }}</div>
+                        <div class="stat-label">Shortlisted</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ stats.interviews }}</div>
+                        <div class="stat-label">Interviews</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">{{ stats.selected }}</div>
+                        <div class="stat-label">Selected</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-lg-8">
+                <!-- Profile Completion -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-chart-pie me-2"></i>Profile Completion</span>
+                        <span class="badge bg-primary">{{ profile.profile_completion }}%</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="profile-completion mb-3">
+                            <div class="progress">
+                                {% set completion_width = profile.profile_completion %}
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" 
+                                     id="profileCompletionBar"
+                                     style="width: {{ completion_width }}%;"
+                                     aria-valuenow="{{ completion_width }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ completion_width }}%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           {% if profile.resume_path %}checked{% endif %} disabled>
+                                    <label class="form-check-label">Resume Uploaded</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           {% if profile.skills %}checked{% endif %} disabled>
+                                    <label class="form-check-label">Skills Added</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           {% if profile.projects %}checked{% endif %} disabled>
+                                    <label class="form-check-label">Projects Added</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           {% if profile.linkedin_url %}checked{% endif %} disabled>
+                                    <label class="form-check-label">LinkedIn Profile</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           {% if profile.github_url %}checked{% endif %} disabled>
+                                    <label class="form-check-label">GitHub Profile</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           {% if student.cgpa %}checked{% endif %} disabled>
+                                    <label class="form-check-label">Academic Details</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-code me-2"></i>Skills & Expertise</span>
+                        <button class="btn btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editSkillsModal">
+                            <i class="fas fa-plus"></i> Add Skills
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {% if profile.skills %}
+                            {% for skill in profile.skills.split(',') %}
+                                <span class="skill-badge">{{ skill.strip() }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> No skills added yet. Add your skills to improve job matches.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Projects Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-project-diagram me-2"></i>Projects & Experience</span>
+                        <button class="btn btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editProjectsModal">
+                            <i class="fas fa-plus"></i> Add Project
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {% if profile.projects %}
+                            <div class="timeline">
+                                {% for project in profile.projects.split('|') %}
+                                    <div class="timeline-item">
+                                        <h6>{{ project.split(':')[0] if ':' in project else project }}</h6>
+                                        {% if ':' in project %}
+                                            <p class="text-muted mb-2">{{ project.split(':')[1] }}</p>
+                                        {% endif %}
+                                        <small class="text-muted">{{ project.split(':')[2] if ':' in project and project.split(':')[2] else '' }}</small>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> No projects added yet. Showcase your work to impress recruiters.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Certifications -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-certificate me-2"></i>Certifications & Achievements</span>
+                        <button class="btn btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editCertificationsModal">
+                            <i class="fas fa-plus"></i> Add Certification
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {% if profile.certifications %}
+                            <div class="row">
+                                {% for cert in profile.certifications.split('|') %}
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card border">
+                                            <div class="card-body">
+                                                <h6>{{ cert.split(':')[0] if ':' in cert else cert }}</h6>
+                                                {% if ':' in cert %}
+                                                    <p class="text-muted mb-2">{{ cert.split(':')[1] }}</p>
+                                                    <small class="text-muted">{{ cert.split(':')[2] }}</small>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> No certifications added yet.
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-lg-4">
+                <!-- Resume Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-file-pdf me-2"></i>Resume</span>
+                        <button class="btn btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                            <i class="fas fa-upload"></i> Upload
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {% if profile.resume_path %}
+                            <div class="resume-preview" onclick="window.open('{{ url_for('static', filename='uploads/' + profile.resume_path) }}', '_blank')">
+                                <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                <h6>View Resume</h6>
+                                <p class="text-muted mb-2">Click to view your uploaded resume</p>
+                                <small class="text-muted">Last updated: {{ profile.updated_at.strftime('%Y-%m-%d') if profile.updated_at else 'N/A' }}</small>
+                            </div>
+                        {% else %}
+                            <div class="resume-preview" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <h6>Upload Resume</h6>
+                                <p class="text-muted mb-2">Click to upload your resume (PDF, DOC, DOCX)</p>
+                                <small class="text-muted">Max size: 2MB</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Academic Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-graduation-cap me-2"></i>Academic Details</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label small">Current CGPA</label>
+                            <div class="d-flex align-items-center">
+                                <h4 class="mb-0">{{ student.cgpa or 'N/A' }}</h4>
+                                {% if student.cgpa %}
+                                    {% if student.cgpa >= 8.0 %}
+                                        <span class="badge bg-success ms-2">Excellent</span>
+                                    {% elif student.cgpa >= 6.5 %}
+                                        <span class="badge bg-warning ms-2">Good</span>
+                                    {% else %}
+                                        <span class="badge bg-info ms-2">Average</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small">Backlogs</label>
+                            <div>
+                                {% if student.backlogs and student.backlogs > 0 %}
+                                    <span class="badge bg-danger">{{ student.backlogs }} Active</span>
+                                {% else %}
+                                    <span class="badge bg-success">No Backlogs</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small">Attendance Percentage</label>
+                            <div class="progress">
+                                {% set attendance = student.attendance or 85 %}
+                                <div class="progress-bar" 
+                                     role="progressbar" 
+                                     style="width: {{ attendance }}%;"
+                                     aria-valuenow="{{ attendance }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ attendance }}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-address-card me-2"></i>Contact Information</span>
+                        <button class="btn btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editContactModal">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label small">Email</label>
+                            <p class="mb-0"><i class="fas fa-envelope me-2 text-secondary"></i>{{ student.email }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small">Phone</label>
+                            <p class="mb-0"><i class="fas fa-phone me-2 text-secondary"></i>{{ student.phone or 'Not provided' }}</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label small">Address</label>
+                            <p class="mb-0"><i class="fas fa-map-marker-alt me-2 text-secondary"></i>{{ profile.address or 'Not provided' }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Profiles -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-share-alt me-2"></i>Social Profiles</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if profile.linkedin_url %}
+                                <a href="{{ profile.linkedin_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    <i class="fab fa-linkedin"></i> LinkedIn
+                                </a>
+                            {% endif %}
+                            
+                            {% if profile.github_url %}
+                                <a href="{{ profile.github_url }}" target="_blank" class="btn btn-outline-dark btn-sm">
+                                    <i class="fab fa-github"></i> GitHub
+                                </a>
+                            {% endif %}
+                            
+                            {% if not profile.linkedin_url and not profile.github_url %}
+                                <div class="alert alert-info w-100">
+                                    <i class="fas fa-info-circle"></i> No social profiles added.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Strength -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <span><i class="fas fa-chart-line me-2"></i>Profile Strength</span>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="position-relative d-inline-block">
+                            <div class="position-relative">
+                                <canvas id="profileStrength" 
+                                        data-value="{{ profile.profile_completion }}"
+                                        style="width: 120px; height: 120px;"></canvas>
+                            </div>
+                        </div>
+                        <h5 class="mt-3">Profile Score: {{ profile.profile_completion }}/100</h5>
+                        <p class="text-muted small">Complete your profile to get better job matches</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Edit Profile Modal -->
+    <div class="modal fade" id="editProfileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-user-edit me-2"></i>Edit Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProfileForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" value="{{ student.name }}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Roll Number</label>
+                                <input type="text" class="form-control" value="{{ student.id_number }}" readonly>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="profileEmail" value="{{ student.email }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="profilePhone" value="{{ student.phone }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Bio/Summary</label>
+                            <textarea class="form-control" rows="3" maxlength="500" 
+                                      id="profileBio" placeholder="Write a brief summary about yourself...">{{ profile.bio or '' }}</textarea>
+                            <small class="text-muted">Brief introduction about yourself (max 500 characters)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" rows="2" id="profileAddress" placeholder="Enter your address">{{ profile.address or '' }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Skills (comma separated)</label>
+                            <input type="text" class="form-control" id="profileSkills"
+                                   value="{{ profile.skills if profile else '' }}" 
+                                   placeholder="e.g., Python, Java, React, MongoDB">
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">LinkedIn Profile</label>
+                                <input type="url" class="form-control" id="profileLinkedin" value="{{ profile.linkedin_url if profile else '' }}" 
+                                       placeholder="https://linkedin.com/in/username">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">GitHub Profile</label>
+                                <input type="url" class="form-control" id="profileGithub" value="{{ profile.github_url if profile else '' }}" 
+                                       placeholder="https://github.com/username">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Projects/Portfolio</label>
+                            <textarea class="form-control" id="profileProjects" rows="3" 
+                                      placeholder="Describe your projects...">{{ profile.projects if profile else '' }}</textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveProfile()">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Skills Modal -->
+    <div class="modal fade" id="editSkillsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-code me-2"></i>Edit Skills</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editSkillsForm">
+                        <div class="mb-3">
+                            <label class="form-label">Add Skills</label>
+                            <select class="form-select select2-skills" id="skillsInput" multiple style="width: 100%;">
+                                {% if profile.skills %}
+                                    {% for skill in profile.skills.split(',') %}
+                                        <option value="{{ skill.strip() }}" selected>{{ skill.strip() }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                                <option value="Python">Python</option>
+                                <option value="Java">Java</option>
+                                <option value="JavaScript">JavaScript</option>
+                                <option value="React">React</option>
+                                <option value="Node.js">Node.js</option>
+                                <option value="SQL">SQL</option>
+                                <option value="MongoDB">MongoDB</option>
+                                <option value="AWS">AWS</option>
+                                <option value="Docker">Docker</option>
+                                <option value="Machine Learning">Machine Learning</option>
+                                <option value="Data Analysis">Data Analysis</option>
+                                <option value="Communication">Communication</option>
+                                <option value="Teamwork">Teamwork</option>
+                                <option value="Problem Solving">Problem Solving</option>
+                            </select>
+                            <small class="text-muted">Select existing skills or type to add new ones</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveSkills()">
+                        <i class="fas fa-save"></i> Save Skills
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Resume Modal -->
+    <div class="modal fade" id="uploadResumeModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-upload me-2"></i>Upload Resume</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> 
+                        Supported formats: PDF, DOC, DOCX (Max 2MB)
+                    </div>
+                    
+                    {% if profile.resume_path %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> 
+                        Resume already uploaded. Uploading new file will replace the existing one.
+                    </div>
+                    {% endif %}
+                    
+                    <form id="uploadResumeForm" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="resumeFile" class="form-label">Select Resume File</label>
+                            <input type="file" class="form-control" id="resumeFile" 
+                                   accept=".pdf,.doc,.docx" required>
+                            <div class="mt-2">
+                                <small class="text-muted">File name: </small>
+                                <small id="fileName">No file selected</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Resume Visibility</label>
+                            <select class="form-select" id="resumeVisibility">
+                                <option value="public" selected>Public (Visible to all companies)</option>
+                                <option value="private">Private (Visible only when you apply)</option>
+                                <option value="restricted">Restricted (Visible to selected companies)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="parseResume" checked>
+                            <label class="form-check-label" for="parseResume">
+                                Use AI to extract skills from resume
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="uploadResume()">
+                        <i class="fas fa-upload"></i> Upload Resume
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Projects Modal -->
+    <div class="modal fade" id="editProjectsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-project-diagram me-2"></i>Edit Projects</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProjectsForm">
+                        <div class="mb-3">
+                            <label class="form-label">Projects (One per line, format: Title:Description)</label>
+                            <textarea class="form-control" id="projectsInput" rows="5" 
+                                      placeholder="E-commerce Website: Built with React and Node.js&#10;Weather App: Real-time weather application using OpenWeather API">{{ profile.projects if profile else '' }}</textarea>
+                            <small class="text-muted">Each project on a new line. Use colon (:) to separate title and description.</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveProjects()">
+                        <i class="fas fa-save"></i> Save Projects
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Certifications Modal -->
+    <div class="modal fade" id="editCertificationsModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-certificate me-2"></i>Edit Certifications</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editCertificationsForm">
+                        <div class="mb-3">
+                            <label class="form-label">Certifications (One per line)</label>
+                            <textarea class="form-control" id="certificationsInput" rows="5" 
+                                      placeholder="AWS Certified Cloud Practitioner&#10;Google Data Analytics Professional Certificate">{{ profile.certifications if profile else '' }}</textarea>
+                            <small class="text-muted">Each certification on a new line.</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveCertifications()">
+                        <i class="fas fa-save"></i> Save Certifications
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Contact Modal -->
+    <div class="modal fade" id="editContactModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-address-card me-2"></i>Edit Contact</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editContactForm">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="contactEmail" value="{{ student.email }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="contactPhone" value="{{ student.phone }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" id="contactAddress" rows="2">{{ profile.address or '' }}</textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveContact()">
+                        <i class="fas fa-save"></i> Save Contact
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2 for skills
+            $('.select2-skills').select2({
+                tags: true,
+                tokenSeparators: [',', ' '],
+                placeholder: "Add your skills",
+                allowClear: true,
+                width: '100%'
+            });
+            
+            // File input change handler
+            $('#resumeFile').change(function() {
+                const fileName = $(this).val().split('\\').pop();
+                $('#fileName').text(fileName || 'No file selected');
+            });
+            
+            // Initialize profile strength chart
+            initProfileStrengthChart();
+        });
+        
+        function initProfileStrengthChart() {
+            const ctx = document.getElementById('profileStrength').getContext('2d');
+            const value = parseInt(document.getElementById('profileStrength').getAttribute('data-value')) || 0;
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [value, 100 - value],
+                        backgroundColor: [
+                            getColorForScore(value),
+                            '#e9ecef'
+                        ],
+                        borderWidth: 0,
+                        cutout: '80%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    },
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+        }
+        
+        function getColorForScore(score) {
+            if (score >= 80) return '#27ae60';
+            if (score >= 60) return '#f39c12';
+            if (score >= 40) return '#e74c3c';
+            return '#c0392b';
+        }
+        
+        function saveProfile() {
+            const formData = {
+                email: $('#profileEmail').val(),
+                phone: $('#profilePhone').val(),
+                bio: $('#profileBio').val(),
+                address: $('#profileAddress').val(),
+                skills: $('#profileSkills').val(),
+                linkedin_url: $('#profileLinkedin').val(),
+                github_url: $('#profileGithub').val(),
+                projects: $('#profileProjects').val()
+            };
+            
+            $.ajax({
+                url: '/student/update_profile',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                beforeSend: function() {
+                    $('#editProfileModal .btn-primary-custom').html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Profile updated successfully!');
+                        $('#editProfileModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                        $('#editProfileModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Changes');
+                    }
+                },
+                error: function() {
+                    alert('Error updating profile. Please try again.');
+                    $('#editProfileModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Changes');
+                }
+            });
+        }
+        
+        function saveSkills() {
+            const skills = $('#skillsInput').val();
+            
+            $.ajax({
+                url: '/student/update_skills',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ skills: skills ? skills.join(',') : '' }),
+                beforeSend: function() {
+                    $('#editSkillsModal .btn-primary-custom').html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Skills updated successfully!');
+                        $('#editSkillsModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                        $('#editSkillsModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Skills');
+                    }
+                },
+                error: function() {
+                    alert('Error updating skills. Please try again.');
+                    $('#editSkillsModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Skills');
+                }
+            });
+        }
+        
+        function saveProjects() {
+            const projects = $('#projectsInput').val();
+            
+            $.ajax({
+                url: '/student/update_projects',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ projects: projects }),
+                beforeSend: function() {
+                    $('#editProjectsModal .btn-primary-custom').html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Projects updated successfully!');
+                        $('#editProjectsModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                        $('#editProjectsModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Projects');
+                    }
+                },
+                error: function() {
+                    alert('Error updating projects. Please try again.');
+                    $('#editProjectsModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Projects');
+                }
+            });
+        }
+        
+        function saveCertifications() {
+            const certifications = $('#certificationsInput').val();
+            
+            $.ajax({
+                url: '/student/update_certifications',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ certifications: certifications }),
+                beforeSend: function() {
+                    $('#editCertificationsModal .btn-primary-custom').html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Certifications updated successfully!');
+                        $('#editCertificationsModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                        $('#editCertificationsModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Certifications');
+                    }
+                },
+                error: function() {
+                    alert('Error updating certifications. Please try again.');
+                    $('#editCertificationsModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Certifications');
+                }
+            });
+        }
+        
+        function saveContact() {
+            const formData = {
+                email: $('#contactEmail').val(),
+                phone: $('#contactPhone').val(),
+                address: $('#contactAddress').val()
+            };
+            
+            $.ajax({
+                url: '/student/update_contact',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                beforeSend: function() {
+                    $('#editContactModal .btn-primary-custom').html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Contact information updated successfully!');
+                        $('#editContactModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                        $('#editContactModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Contact');
+                    }
+                },
+                error: function() {
+                    alert('Error updating contact information. Please try again.');
+                    $('#editContactModal .btn-primary-custom').html('<i class="fas fa-save"></i> Save Contact');
+                }
+            });
+        }
+        
+        function uploadResume() {
+            const resumeFile = $('#resumeFile')[0].files[0];
+            if (!resumeFile) {
+                alert('Please select a resume file to upload.');
+                return;
+            }
+            
+            if (resumeFile.size > 2 * 1024 * 1024) { // 2MB limit
+                alert('File size must be less than 2MB.');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('resume', resumeFile);
+            formData.append('visibility', $('#resumeVisibility').val());
+            formData.append('parse', $('#parseResume').is(':checked'));
+            
+            $.ajax({
+                url: '/student/upload_resume',
+                method: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                beforeSend: function() {
+                    $('#uploadResumeModal .btn-primary-custom').html('<span class="spinner-border spinner-border-sm"></span> Uploading...');
+                },
+                success: function(response) {
+                    if (response.success) {
+                        alert('Resume uploaded successfully! AI analysis complete.');
+                        $('#uploadResumeModal').modal('hide');
+                        location.reload();
+                    } else {
+                        alert('Error: ' + response.error);
+                        $('#uploadResumeModal .btn-primary-custom').html('<i class="fas fa-upload"></i> Upload Resume');
+                    }
+                },
+                error: function() {
+                    alert('Error uploading resume. Please try again.');
+                    $('#uploadResumeModal .btn-primary-custom').html('<i class="fas fa-upload"></i> Upload Resume');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

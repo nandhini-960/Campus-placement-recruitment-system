@@ -1,0 +1,101 @@
+-- Users Table
+CREATE TABLE Users (
+    user_id INT PRIMARY KEY IDENTITY(1,1),
+    name NVARCHAR(100) NOT NULL,
+    id_number NVARCHAR(50) UNIQUE NOT NULL,
+    position NVARCHAR(50) NOT NULL, -- Teacher/Student/HR
+    password_hash NVARCHAR(255) NOT NULL,
+    email NVARCHAR(100),
+    college_name NVARCHAR(200),
+    department NVARCHAR(100),
+    position_role NVARCHAR(100), -- Principal, HOD, etc.
+    company_name NVARCHAR(200),
+    company_address NVARCHAR(500),
+    class_incharge NVARCHAR(100),
+    created_at DATETIME DEFAULT GETDATE(),
+    last_login DATETIME
+);
+
+-- Login History
+CREATE TABLE LoginHistory (
+    log_id INT PRIMARY KEY IDENTITY(1,1),
+    user_id INT FOREIGN KEY REFERENCES Users(user_id),
+    login_time DATETIME DEFAULT GETDATE(),
+    ip_address NVARCHAR(45),
+    user_agent NVARCHAR(500)
+);
+
+-- Student Academic Records
+CREATE TABLE StudentAcademic (
+    record_id INT PRIMARY KEY IDENTITY(1,1),
+    student_id INT FOREIGN KEY REFERENCES Users(user_id),
+    semester INT NOT NULL,
+    subject_name NVARCHAR(100),
+    marks_obtained DECIMAL(5,2),
+    total_marks DECIMAL(5,2),
+    percentage DECIMAL(5,2),
+    entered_by INT FOREIGN KEY REFERENCES Users(user_id),
+    entered_date DATETIME DEFAULT GETDATE()
+);
+
+-- Student Profiles
+CREATE TABLE StudentProfile (
+    profile_id INT PRIMARY KEY IDENTITY(1,1),
+    student_id INT FOREIGN KEY REFERENCES Users(user_id),
+    resume_path NVARCHAR(500),
+    skills NVARCHAR(MAX),
+    projects NVARCHAR(MAX),
+    certifications NVARCHAR(MAX),
+    linkedin_url NVARCHAR(200),
+    github_url NVARCHAR(200),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+-- Job Postings
+CREATE TABLE JobPostings (
+    job_id INT PRIMARY KEY IDENTITY(1,1),
+    company_id INT FOREIGN KEY REFERENCES Users(user_id),
+    job_title NVARCHAR(200) NOT NULL,
+    job_description NVARCHAR(MAX),
+    eligibility_criteria NVARCHAR(MAX),
+    required_skills NVARCHAR(MAX),
+    salary_package NVARCHAR(100),
+    location NVARCHAR(200),
+    posted_date DATETIME DEFAULT GETDATE(),
+    deadline_date DATETIME,
+    is_active BIT DEFAULT 1
+);
+
+-- Applications
+CREATE TABLE Applications (
+    application_id INT PRIMARY KEY IDENTITY(1,1),
+    student_id INT FOREIGN KEY REFERENCES Users(user_id),
+    job_id INT FOREIGN KEY REFERENCES JobPostings(job_id),
+    applied_date DATETIME DEFAULT GETDATE(),
+    status NVARCHAR(50) DEFAULT 'Pending', -- Pending/Shortlisted/Rejected/Selected
+    ai_score DECIMAL(5,2), -- ML matching score
+    hr_notes NVARCHAR(MAX)
+);
+
+-- Interview Rounds
+CREATE TABLE InterviewRounds (
+    round_id INT PRIMARY KEY IDENTITY(1,1),
+    application_id INT FOREIGN KEY REFERENCES Applications(application_id),
+    round_number INT,
+    round_type NVARCHAR(100), -- Technical, HR, etc.
+    schedule_date DATETIME,
+    interviewer NVARCHAR(100),
+    feedback NVARCHAR(MAX),
+    score DECIMAL(5,2),
+    passed BIT
+);
+
+-- Email Notifications Log
+CREATE TABLE EmailLog (
+    email_id INT PRIMARY KEY IDENTITY(1,1),
+    recipient_email NVARCHAR(200),
+    subject NVARCHAR(500),
+    body NVARCHAR(MAX),
+    sent_date DATETIME DEFAULT GETDATE(),
+    status NVARCHAR(50)
+);

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.name }} - Student Profile | Campus Placement System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        body {
+            background-color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+        
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 15px 15px 0 0 !important;
+        }
+        
+        .skill-badge {
+            background: #e3f2fd;
+            color: var(--secondary);
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        
+        .btn-primary-custom:hover {
+            background: linear-gradient(135deg, #1a252f, #2980b9);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="profile-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <img src="{{ student.profile_pic or 'https://via.placeholder.com/150' }}" 
+                         alt="{{ student.name }}" class="profile-avatar">
+                </div>
+                <div class="col-md-8">
+                    <h1 class="mb-2">{{ student.name }}</h1>
+                    <div class="mb-2">
+                        <span class="me-4"><i class="fas fa-id-card"></i> {{ student.id_number }}</span>
+                        <span class="me-4"><i class="fas fa-university"></i> {{ student.department or 'MCA' }}</span>
+                        <span><i class="fas fa-calendar"></i> Year {{ student.year or '2' }}</span>
+                    </div>
+                    <p class="mb-0"><i class="fas fa-envelope"></i> {{ student.email }} | <i class="fas fa-phone"></i> {{ student.phone }}</p>
+                </div>
+                <div class="col-md-2 text-end">
+                    <a href="{{ url_for('hr_dashboard') }}" class="btn btn-light">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.applied_jobs }}</div>
+                    <div class="stat-label">Applications</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.shortlisted }}</div>
+                    <div class="stat-label">Shortlisted</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ stats.selected }}</div>
+                    <div class="stat-label">Selected</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number">{{ student.cgpa or 'N/A' }}</div>
+                    <div class="stat-label">CGPA</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Left Column -->
+            <div class="col-md-8">
+                <!-- Skills Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-code me-2"></i>Skills & Expertise
+                    </div>
+                    <div class="card-body">
+                        {% if profile and profile.skills %}
+                            {% for skill in profile.skills.split(',') %}
+                                <span class="skill-badge">{{ skill.strip() }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No skills added</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Projects Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-project-diagram me-2"></i>Projects
+                    </div>
+                    <div class="card-body">
+                        {% if profile and profile.projects %}
+                            {% for project in profile.projects.split('|') %}
+                                <div class="mb-3">
+                                    <strong>{{ project.split(':')[0] if ':' in project else project }}</strong>
+                                    {% if ':' in project %}
+                                        <p class="text-muted mb-0">{{ project.split(':')[1] }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No projects added</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Academic Details -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-graduation-cap me-2"></i>Academic Details
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>CGPA:</strong> {{ student.cgpa or 'N/A' }}
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Backlogs:</strong> {{ student.backlogs or 0 }}
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Department:</strong> {{ student.department or 'MCA' }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Applications History -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-history me-2"></i>Application History
+                    </div>
+                    <div class="card-body">
+                        {% if applications %}
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Job Title</th>
+                                            <th>Company</th>
+                                            <th>Applied Date</th>
+                                            <th>Status</th>
+                                            <th>AI Score</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for app in applications %}
+                                        <tr>
+                                            <td>{{ app.job_title }}</td>
+                                            <td>{{ app.company }}</td>
+                                            <td>{{ app.applied_date }}</td>
+                                            <td>
+                                                {% if app.status == 'Pending' %}
+                                                    <span class="badge bg-warning">Pending</span>
+                                                {% elif app.status == 'Shortlisted' %}
+                                                    <span class="badge bg-info">Shortlisted</span>
+                                                {% elif app.status == 'Selected' %}
+                                                    <span class="badge bg-success">Selected</span>
+                                                {% elif app.status == 'Rejected' %}
+                                                    <span class="badge bg-danger">Rejected</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">{{ app.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if app.ai_score %}
+                                                    <span class="badge bg-{{ 'success' if app.ai_score >= 75 else 'warning' if app.ai_score >= 50 else 'danger' }}">
+                                                        {{ app.ai_score }}%
+                                                    </span>
+                                                {% else %}
+                                                    N/A
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No applications yet</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="col-md-4">
+                <!-- Resume -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-file-pdf me-2"></i>Resume
+                    </div>
+                    <div class="card-body text-center">
+                        {% if profile and profile.resume_path %}
+                            <a href="{{ url_for('static', filename='uploads/' + profile.resume_path) }}" 
+                               target="_blank" class="btn btn-primary-custom">
+                                <i class="fas fa-download"></i> View Resume
+                            </a>
+                        {% else %}
+                            <p class="text-muted">No resume uploaded</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Certifications -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-certificate me-2"></i>Certifications
+                    </div>
+                    <div class="card-body">
+                        {% if profile and profile.certifications %}
+                            {% for cert in profile.certifications.split('|') %}
+                                <p><i class="fas fa-check-circle text-success me-2"></i>{{ cert }}</p>
+                            {% endfor %}
+                        {% else %}
+                            <p class="text-muted">No certifications</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Social Links -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-link me-2"></i>Social Profiles
+                    </div>
+                    <div class="card-body">
+                        {% if profile and profile.linkedin_url %}
+                            <p><a href="{{ profile.linkedin_url }}" target="_blank" class="text-decoration-none">
+                                <i class="fab fa-linkedin text-primary me-2"></i> LinkedIn
+                            </a></p>
+                        {% endif %}
+                        {% if profile and profile.github_url %}
+                            <p><a href="{{ profile.github_url }}" target="_blank" class="text-decoration-none">
+                                <i class="fab fa-github text-dark me-2"></i> GitHub
+                            </a></p>
+                        {% endif %}
+                        {% if not profile or (not profile.linkedin_url and not profile.github_url) %}
+                            <p class="text-muted">No social profiles</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- MCA Data -->
+                {% if mca_data %}
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i>MCA Academic Data
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong>Semester 1:</strong> {{ mca_data.sem1_marks }}%
+                        </div>
+                        <div class="mb-2">
+                            <strong>Semester 2:</strong> {{ mca_data.sem2_marks }}%
+                        </div>
+                        <div class="mb-2">
+                            <strong>Semester 3:</strong> {{ mca_data.sem3_marks }}%
+                        </div>
+                        <div class="mb-2">
+                            <strong>Semester 4:</strong> {{ mca_data.sem4_marks }}%
+                        </div>
+                        <div class="mb-2">
+                            <strong>Average:</strong> {{ mca_data.average_percentage }}%
+                        </div>
+                        <div>
+                            <strong>CGPA:</strong> {{ mca_data.cgpa }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
